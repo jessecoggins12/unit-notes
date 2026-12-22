@@ -1,1 +1,9 @@
-const CACHE='unit-notes-v1.1';const ASSETS=['./','index.html','manifest.json','icon.png','icon512.png','logo.png'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('unit-notes-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith(caches.open(CACHE).then(async c=>{if(e.request.mode==='navigate'){try{const r=await fetch(e.request);if(r.ok)await c.put(e.request,r.clone());return r}catch{return await c.match(e.request)||await c.match('index.html')}}return await c.match(e.request)||fetch(e.request)}))});
+const CACHE='unit-notes-v1.2';
+const ROOT=self.registration.scope;
+const ASSETS=['index.html','manifest.json','icon.png','icon512.png','logo.png'].map(p=>new URL(p,ROOT).href);
+self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting();})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys()){if(key.startsWith('unit-notes-')&&key!==CACHE)await caches.delete(key);}await self.clients.claim();})()));
+self.addEventListener('fetch',event=>{const req=event.request;const url=new URL(req.url);if(req.method!=='GET'||!url.href.startsWith(ROOT))return;
+if(req.mode==='navigate'){event.respondWith((async()=>{const cache=await caches.open(CACHE);return (await cache.match(ASSETS[0]))||fetch(req);})());return;}
+if(ASSETS.includes(url.href))event.respondWith((async()=>{const cache=await caches.open(CACHE);return (await cache.match(req))||fetch(req);})());
+});
