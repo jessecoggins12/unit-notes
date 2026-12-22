@@ -1,6 +1,6 @@
 {
-  "name": "Unit Notes",
-  "short_name": "Unit Notes",
+  "name": "Frame Notebook",
+  "short_name": "Frame Notebook",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#101010",
