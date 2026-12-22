@@ -1,4 +1,4 @@
-const CACHE='unit-notes-v1.12.1';
+const CACHE='unit-notes-v1.12.2';
 const ROOT=self.registration.scope;
 const ASSETS=['index.html','manifest.json','icon.png','icon512.png','logo.png'].map(p=>new URL(p,ROOT).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting();})()));
